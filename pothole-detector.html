@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Road Guardian - Pothole Detection | Bin Buddy</title>
+    <link rel="stylesheet" href="pothole-style.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+</head>
+<body>
+
+<!-- Navigation (matches Bin Buddy) -->
+<header class="main-header">
+    <div class="logo">
+        <img src="logo.png" alt="logo" height="50px" width="70px">
+    </div>
+    <nav class="main-nav">
+        <ul>
+            <li><a href="index.html">🗑️ Smart Bins</a></li>
+            <li><a href="pothole-detector.html" class="active">🛣️ Road Guardian</a></li>
+            <li><a href="admin-dashboard.html">👨‍💼 Admin</a></li>
+        </ul>
+    </nav>
+    <div class="user-actions">
+        <button class="check-now" onclick="location.href='pothole-admin-dashboard.html'">Road Admin</button>
+    </div>
+</header>
+
+<!-- Hero Section -->
+<section class="rg-hero">
+    <div class="rg-hero-content">
+        <p class="rg-subtitle">ROAD GUARDIAN</p>
+        <h1 class="rg-title">Smarter Roads,<br>Safer Journeys</h1>
+        <p class="rg-desc">AI-powered pothole detection, community reporting and real-time hazard mapping.</p>
+    </div>
+    <div class="rg-hero-stats">
+        <div class="hero-stat-card">
+            <div class="hero-stat-num">2,400+</div>
+            <div class="hero-stat-label">Potholes Reported</div>
+        </div>
+        <div class="hero-stat-card">
+            <div class="hero-stat-num">840</div>
+            <div class="hero-stat-label">Roads Fixed</div>
+        </div>
+        <div class="hero-stat-card">
+            <div class="hero-stat-num">12k</div>
+            <div class="hero-stat-label">Active Users</div>
+        </div>
+    </div>
+</section>
+
+<!-- Main Container -->
+<div class="rg-container">
+
+    <!-- Mode Selector -->
+    <div class="section-label">SELECT MODE</div>
+    <div class="mode-selector">
+        <button class="mode-btn active" data-mode="camera">
+            <span class="mode-icon">📸</span>
+            <span class="mode-title">Live Detection</span>
+            <span class="mode-desc">AI camera overlay</span>
+        </button>
+        <button class="mode-btn" data-mode="sensor">
+            <span class="mode-icon">📱</span>
+            <span class="mode-title">Pocket Mode</span>
+            <span class="mode-desc">Sensor-based detection</span>
+        </button>
+        <button class="mode-btn" data-mode="map">
+            <span class="mode-icon">🗺️</span>
+            <span class="mode-title">Hazard Map</span>
+            <span class="mode-desc">Live road conditions</span>
+        </button>
+        <button class="mode-btn" data-mode="report">
+            <span class="mode-icon">📝</span>
+            <span class="mode-title">Quick Report</span>
+            <span class="mode-desc">Submit a pothole</span>
+        </button>
+    </div>
+
+    <!-- ===== CAMERA MODE ===== -->
+    <div class="detection-panel active" id="camera-mode">
+        <div class="panel-section-title">
+            <span class="section-dot"></span>Live AI Detection
+        </div>
+        <div class="viewfinder-container">
+            <video id="camera-feed" autoplay loop muted playsinline>
+                <source src="pothole-demo.mp4" type="video/mp4">
+            </video>
+            <canvas id="detection-overlay"></canvas>
+            <div class="detection-status">
+                <div class="status-indicator scanning">
+                    <div class="pulse-ring"></div>
+                    <span>🎯 Scanning Road</span>
+                </div>
+            </div>
+            <div class="live-detections" id="live-detections"></div>
+            <div class="voice-alert hidden" id="voice-alert">
+                <div class="alert-wave"></div>
+                <p class="alert-text"></p>
+            </div>
+            <div class="camera-controls">
+                <button class="control-btn" id="toggle-camera">
+                    <span class="btn-icon">📹</span>
+                    <span>Start Video</span>
+                </button>
+                <button class="control-btn secondary" id="capture-snapshot">
+                    <span class="btn-icon">📸</span>
+                    <span>Capture</span>
+                </button>
+                <button class="control-btn secondary" id="toggle-voice">
+                    <span class="btn-icon">🔊</span>
+                    <span>Voice: ON</span>
+                </button>
+            </div>
+        </div>
+        <div class="detection-stats">
+            <div class="stat-card minor">
+                <div class="stat-icon-bg">🟢</div>
+                <div class="stat-number" id="minor-count">0</div>
+                <div class="stat-label">Surface Wear</div>
+                <div class="severity-indicator minor"></div>
+            </div>
+            <div class="stat-card moderate">
+                <div class="stat-icon-bg">🟡</div>
+                <div class="stat-number" id="moderate-count">0</div>
+                <div class="stat-label">Potholes</div>
+                <div class="severity-indicator moderate"></div>
+            </div>
+            <div class="stat-card severe">
+                <div class="stat-icon-bg">🔴</div>
+                <div class="stat-number" id="severe-count">0</div>
+                <div class="stat-label">Hazards</div>
+                <div class="severity-indicator severe"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== SENSOR MODE ===== -->
+    <div class="detection-panel" id="sensor-mode">
+        <div class="panel-section-title">
+            <span class="section-dot"></span>Pocket Sensor Detection
+        </div>
+        <div class="sensor-container">
+            <div class="sensor-visual">
+                <h3 class="sensor-heading">Accelerometer Readings</h3>
+                <div class="accelerometer-display">
+                    <div class="axis-indicator x-axis">
+                        <span class="axis-label">X</span>
+                        <div class="axis-bar"><div class="axis-fill" id="x-axis-fill"></div></div>
+                        <span class="axis-value" id="x-value">0</span>
+                    </div>
+                    <div class="axis-indicator y-axis">
+                        <span class="axis-label">Y</span>
+                        <div class="axis-bar"><div class="axis-fill" id="y-axis-fill"></div></div>
+                        <span class="axis-value" id="y-value">0</span>
+                    </div>
+                    <div class="axis-indicator z-axis">
+                        <span class="axis-label">Z</span>
+                        <div class="axis-bar"><div class="axis-fill" id="z-axis-fill"></div></div>
+                        <span class="axis-value" id="z-value">0</span>
+                    </div>
+                </div>
+                <div class="jolt-detector">
+                    <div class="jolt-ring" id="jolt-ring"></div>
+                    <div class="jolt-center">
+                        <span class="jolt-icon">📍</span>
+                        <p class="jolt-status">Monitoring...</p>
+                    </div>
+                </div>
+            </div>
+            <div class="sensor-controls">
+                <h3 class="sensor-heading">Controls</h3>
+                <button class="control-btn full-width" id="toggle-sensor">
+                    <span class="btn-icon">🎯</span>
+                    <span>Start Monitoring</span>
+                </button>
+                <div class="sensitivity-control">
+                    <label>Detection Sensitivity</label>
+                    <input type="range" id="sensitivity" min="1" max="10" value="5">
+                    <div class="sensitivity-display">
+                        <span>Low</span>
+                        <span class="sensitivity-val" id="sensitivity-value">5</span>
+                        <span>High</span>
+                    </div>
+                </div>
+                <div class="sensor-info-box">
+                    <p>📱 Keep your phone in your pocket while driving. The app automatically detects jolts and logs potholes using GPS.</p>
+                </div>
+            </div>
+            <div class="sensor-log" id="sensor-log">
+                <h3 class="sensor-heading">Recent Detections</h3>
+                <div class="log-entries"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MAP MODE ===== -->
+    <div class="detection-panel" id="map-mode">
+        <div class="panel-section-title">
+            <span class="section-dot"></span>Live Hazard Map
+        </div>
+        <div class="map-toolbar">
+            <div class="route-selector">
+                <button class="route-btn active" data-route="fastest">⚡ Fastest Route</button>
+                <button class="route-btn" data-route="smoothest">🛣️ Smoothest Route</button>
+            </div>
+            <div class="map-filters">
+                <label class="filter-checkbox">
+                    <input type="checkbox" checked data-filter="minor">
+                    <span class="checkmark minor"></span>Surface Wear
+                </label>
+                <label class="filter-checkbox">
+                    <input type="checkbox" checked data-filter="moderate">
+                    <span class="checkmark moderate"></span>Potholes
+                </label>
+                <label class="filter-checkbox">
+                    <input type="checkbox" checked data-filter="severe">
+                    <span class="checkmark severe"></span>Hazards
+                </label>
+            </div>
+        </div>
+        <div class="map-layout">
+            <div id="map" class="interactive-map"></div>
+            <div class="map-sidebar">
+                <div class="road-health-panel">
+                    <h4>🏥 Street Health Index</h4>
+                    <div class="health-score" id="health-score">85</div>
+                    <div class="health-bar"><div class="health-fill" id="health-fill" style="width:85%"></div></div>
+                    <p class="health-label" id="health-label">Good Condition</p>
+                </div>
+                <div class="nearby-panel">
+                    <h4>⚠️ Nearby Hazards</h4>
+                    <div class="hazard-list" id="hazard-list"></div>
+                </div>
+            </div>
+        </div>
+        <div class="route-comparison">
+            <div class="route-card fastest">
+                <div class="route-card-header">
+                    <span class="route-icon">⚡</span>
+                    <div><h4>Fastest Route</h4><span class="route-tag fast">Quickest</span></div>
+                </div>
+                <div class="route-stats">
+                    <div class="route-stat"><span class="stat-value">12 min</span><span class="stat-label">Duration</span></div>
+                    <div class="route-stat"><span class="stat-value">8.5 km</span><span class="stat-label">Distance</span></div>
+                    <div class="route-stat"><span class="stat-value warning-text">23</span><span class="stat-label">Potholes</span></div>
+                </div>
+                <div class="comfort-score">
+                    <span class="comfort-label">Comfort</span>
+                    <div class="score-bar"><div class="score-fill" style="width:60%;background:#ff9800;"></div></div>
+                    <span class="score-value">60%</span>
+                </div>
+            </div>
+            <div class="route-card smoothest recommended">
+                <div class="recommended-badge">✓ Recommended</div>
+                <div class="route-card-header">
+                    <span class="route-icon">🛣️</span>
+                    <div><h4>Smoothest Route</h4><span class="route-tag smooth">Best Comfort</span></div>
+                </div>
+                <div class="route-stats">
+                    <div class="route-stat"><span class="stat-value">15 min</span><span class="stat-label">Duration</span></div>
+                    <div class="route-stat"><span class="stat-value">9.2 km</span><span class="stat-label">Distance</span></div>
+                    <div class="route-stat"><span class="stat-value success-text">5</span><span class="stat-label">Potholes</span></div>
+                </div>
+                <div class="comfort-score">
+                    <span class="comfort-label">Comfort</span>
+                    <div class="score-bar"><div class="score-fill" style="width:92%;background:#008080;"></div></div>
+                    <span class="score-value">92%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== REPORT MODE ===== -->
+    <div class="detection-panel" id="report-mode">
+        <div class="panel-section-title">
+            <span class="section-dot"></span>Submit a Pothole Report
+        </div>
+        <div class="report-layout">
+            <div class="report-form-wrap">
+                <form class="report-form" id="report-form">
+                    <div class="form-group">
+                        <label>📍 Location</label>
+                        <div class="location-input">
+                            <input type="text" id="location" placeholder="Auto-detected via GPS" readonly>
+                            <button type="button" class="detect-btn" id="detect-location">📡 Detect</button>
+                        </div>
+                        <div class="coordinates" id="coordinates"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>⚠️ Severity Level</label>
+                        <div class="severity-buttons">
+                            <button type="button" class="severity-btn" data-severity="minor">
+                                <span class="severity-dot minor"></span>
+                                <strong>Surface Wear</strong>
+                                <small>Minor cracks</small>
+                            </button>
+                            <button type="button" class="severity-btn" data-severity="moderate">
+                                <span class="severity-dot moderate"></span>
+                                <strong>Pothole</strong>
+                                <small>Standard damage</small>
+                            </button>
+                            <button type="button" class="severity-btn" data-severity="severe">
+                                <span class="severity-dot severe"></span>
+                                <strong>Hazard</strong>
+                                <small>Dangerous</small>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>📸 Photo Evidence <span class="optional-badge">+10 pts bonus</span></label>
+                        <div class="photo-upload">
+                            <input type="file" id="photo" accept="image/*" capture="environment">
+                            <label for="photo" class="upload-label">
+                                <span class="upload-icon">📷</span>
+                                <span>Tap to Capture Photo</span>
+                            </label>
+                            <div class="photo-preview" id="photo-preview"></div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>💬 Notes <span class="optional-tag">(Optional)</span></label>
+                        <textarea id="notes" rows="3" placeholder="e.g., Near the traffic light, blocks right lane..."></textarea>
+                    </div>
+                    <button type="submit" class="submit-btn">
+                        <span>✓ Submit Report</span>
+                        <span class="btn-points">+25 pts</span>
+                    </button>
+                </form>
+            </div>
+            <div class="report-sidebar">
+                <div class="points-guide">
+                    <h4>⭐ Earn Smart Points</h4>
+                    <div class="points-row"><span>Submit a report</span><span class="pts green">+25 pts</span></div>
+                    <div class="points-row"><span>Add photo</span><span class="pts green">+10 pts</span></div>
+                    <div class="points-row"><span>Detailed notes</span><span class="pts green">+5 pts</span></div>
+                    <div class="points-row"><span>Validate a report</span><span class="pts green">+15 pts</span></div>
+                    <div class="points-row"><span>First report badge</span><span class="pts teal">+50 pts</span></div>
+                </div>
+                <div class="status-guide">
+                    <h4>🔄 Report Lifecycle</h4>
+                    <div class="lifecycle-step"><span class="lc-dot detected"></span><span>Detected</span></div>
+                    <div class="lifecycle-arrow">↓</div>
+                    <div class="lifecycle-step"><span class="lc-dot verified"></span><span>Verified</span></div>
+                    <div class="lifecycle-arrow">↓</div>
+                    <div class="lifecycle-step"><span class="lc-dot scheduled"></span><span>Repair Scheduled</span></div>
+                    <div class="lifecycle-arrow">↓</div>
+                    <div class="lifecycle-step"><span class="lc-dot fixed"></span><span>Fixed ✓</span></div>
+                </div>
+            </div>
+        </div>
+        <div class="recent-submissions">
+            <h3 class="panel-section-title" style="margin-bottom:1rem;"><span class="section-dot"></span>Your Recent Reports</h3>
+            <div class="submission-gallery" id="submission-gallery">
+                <p class="empty-state">No reports yet. Submit your first pothole report to earn Smart Points!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gamification Panel -->
+    <div class="gamification-panel">
+        <div class="points-display">
+            <div class="points-icon">⭐</div>
+            <div class="points-info">
+                <div class="points-value" id="user-points">0</div>
+                <div class="points-label">Smart Points</div>
+            </div>
+        </div>
+        <div class="achievements-section">
+            <div class="achievements-label">Achievements</div>
+            <div class="achievements">
+                <div class="achievement locked"><span class="achievement-icon">🏆</span><span class="achievement-name">First Report</span></div>
+                <div class="achievement locked"><span class="achievement-icon">👁️</span><span class="achievement-name">Eagle Eye</span></div>
+                <div class="achievement locked"><span class="achievement-icon">🎯</span><span class="achievement-name">Validator</span></div>
+            </div>
+        </div>
+        <div class="redeem-info">
+            <p>🔄 Points redeemable on <strong>Smart Bin Rewards</strong></p>
+        </div>
+    </div>
+
+</div>
+
+<footer class="rg-footer">
+    <div class="rg-footer-inner">
+        <div class="rg-footer-logo">Bin Buddy × Road Guardian</div>
+        <p>Smart City Infrastructure — Waste & Roads Management</p>
+    </div>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="pothole-detector.js"></script>
+</body>
+</html>

@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Road Guardian Admin | Bin Buddy</title>
+    <link rel="stylesheet" href="admin-style.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <style>
+        /* ── Extra styles layered on top of admin-style.css ── */
+        body { background:#f4f4f4; }
+
+        /* Re-use admin-header colours */
+        .admin-header { background:#008080; }
+
+        /* Road Admin header strip */
+        .road-admin-badge {
+            display:inline-flex; align-items:center; gap:6px;
+            background:rgba(255,255,255,0.2);
+            border:1px solid rgba(255,255,255,0.4);
+            border-radius:8px; padding:4px 12px;
+            font-size:0.82rem; font-weight:600; color:white;
+        }
+
+        /* Stats row */
+        .road-stats-grid {
+            display:grid;
+            grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+            gap:1.2rem; margin-bottom:2rem;
+        }
+        .road-stat-card {
+            background:white; border-radius:12px;
+            padding:1.4rem 1.6rem;
+            display:flex; align-items:center; gap:1rem;
+            box-shadow:0 2px 10px rgba(0,0,0,0.07);
+            border-left:5px solid;
+            transition:transform .25s, box-shadow .25s;
+        }
+        .road-stat-card:hover { transform:translateY(-4px); box-shadow:0 6px 18px rgba(0,0,0,0.11); }
+        .road-stat-card.total    { border-left-color:#008080; }
+        .road-stat-card.pending  { border-left-color:#ff9800; }
+        .road-stat-card.sched    { border-left-color:#4285F4; }
+        .road-stat-card.fixed    { border-left-color:#00cc66; }
+        .rsc-icon { font-size:2.8rem; }
+        .rsc-value { font-size:2.2rem; font-weight:700; color:#333; line-height:1; }
+        .rsc-label { font-size:0.85rem; color:#777; margin-top:3px; }
+        .rsc-trend { font-size:0.8rem; color:#00aa55; margin-top:3px; }
+
+        /* Grid layout */
+        .road-grid {
+            display:grid;
+            grid-template-columns:repeat(2,1fr);
+            gap:1.5rem; margin-bottom:1.5rem;
+        }
+        .road-grid.single { grid-template-columns:1fr; }
+        .road-grid.three { grid-template-columns:repeat(3,1fr); }
+
+        /* White card panel */
+        .r-panel {
+            background:white; border-radius:14px;
+            box-shadow:0 2px 10px rgba(0,0,0,0.07);
+            overflow:hidden;
+        }
+        .r-panel-header {
+            background:#f8f9fa; padding:1.1rem 1.5rem;
+            border-bottom:1px solid #e9ecef;
+            display:flex; justify-content:space-between; align-items:center;
+        }
+        .r-panel-header h2 { font-size:1rem; font-weight:700; color:#333; }
+        .r-panel-body { padding:1.4rem; }
+
+        /* Live dot */
+        .live-dot {
+            width:10px; height:10px; border-radius:50%;
+            background:#ff3366; display:inline-block;
+            animation:livepulse 1.5s infinite;
+        }
+        @keyframes livepulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+        .live-label { font-size:0.82rem; font-weight:700; color:#ff3366; display:flex; align-items:center; gap:5px; }
+
+        /* Leaflet heatmap panel */
+        #admin-map {
+            width:100%; height:420px;
+            border-radius:10px; overflow:hidden;
+            z-index:1;
+        }
+        .legend-strip {
+            display:flex; align-items:center; gap:0.6rem;
+            margin-top:0.75rem; font-size:0.82rem; color:#555;
+        }
+        .legend-bar {
+            flex:1; height:10px; border-radius:5px;
+            background:linear-gradient(90deg,#00cc66,#ff9800,#ff3366);
+        }
+
+        /* Hotspot items */
+        .hotspot-item {
+            display:flex; justify-content:space-between; align-items:center;
+            padding:0.9rem 1rem; background:#f8f9fa;
+            border-radius:10px; border-left:4px solid #ff3366;
+            margin-bottom:0.75rem;
+        }
+        .hotspot-name { font-weight:600; font-size:0.9rem; }
+        .hotspot-count { font-size:0.82rem; color:#777; }
+        .hs-btn {
+            background:#008080; color:white; border:none;
+            padding:0.35rem 0.8rem; border-radius:6px;
+            font-size:0.78rem; font-weight:700; cursor:pointer;
+        }
+
+        /* Pipeline */
+        .pipeline-wrap {
+            display:grid; grid-template-columns:repeat(4,1fr);
+            gap:1rem;
+        }
+        .pipe-stage {
+            background:#f8f9fa; border-radius:12px;
+            padding:1.1rem; border-top:4px solid;
+        }
+        .pipe-stage.detected  { border-top-color:#4285F4; }
+        .pipe-stage.verified  { border-top-color:#008080; }
+        .pipe-stage.scheduled { border-top-color:#ff9800; }
+        .pipe-stage.fixed     { border-top-color:#00cc66; }
+        .pipe-icon { font-size:1.5rem; margin-bottom:0.3rem; }
+        .pipe-title { font-weight:700; font-size:0.85rem; color:#555; margin-bottom:0.3rem; }
+        .pipe-count { font-size:2rem; font-weight:700; color:#333; margin-bottom:0.75rem; }
+        .pipe-items { display:flex; flex-direction:column; gap:0.5rem; max-height:220px; overflow-y:auto; }
+        .pipe-item {
+            background:white; padding:0.65rem 0.85rem;
+            border-radius:8px; font-size:0.82rem; color:#555;
+            cursor:pointer; transition:all .2s;
+            box-shadow:0 1px 4px rgba(0,0,0,0.06);
+        }
+        .pipe-item:hover { transform:translateX(4px); color:#008080; }
+
+        /* Risk cards */
+        .risk-item {
+            display:flex; justify-content:space-between; align-items:center;
+            background:#f8f9fa; border-radius:12px;
+            padding:1rem 1.2rem; border-left:4px solid;
+            margin-bottom:0.9rem;
+        }
+        .risk-item.high   { border-left-color:#ff3366; }
+        .risk-item.medium { border-left-color:#ff9800; }
+        .risk-name { font-weight:700; font-size:0.92rem; margin-bottom:0.3rem; }
+        .risk-tags { display:flex; flex-wrap:wrap; gap:0.4rem; margin-top:0.4rem; }
+        .risk-tag { background:white; border:1px solid #e0e0e0; border-radius:6px; padding:0.2rem 0.5rem; font-size:0.75rem; color:#777; }
+        .risk-pct { font-size:1.8rem; font-weight:700; color:#ff3366; text-align:right; }
+        .risk-pct-label { font-size:0.75rem; color:#999; text-align:right; }
+
+        /* Work orders */
+        .wo-card {
+            background:#f8f9fa; border-radius:12px;
+            padding:1.3rem; border-left:4px solid #008080;
+            margin-bottom:1rem;
+        }
+        .wo-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem; }
+        .wo-id { font-weight:700; color:#333; font-size:0.95rem; }
+        .wo-status {
+            padding:0.3rem 0.75rem; border-radius:20px;
+            font-size:0.75rem; font-weight:700; text-transform:uppercase;
+        }
+        .wo-status.active    { background:rgba(0,204,102,.15); color:#009944; }
+        .wo-status.scheduled { background:rgba(255,152,0,.15); color:#e07a00; }
+        .wo-details { display:grid; grid-template-columns:1fr 1fr; gap:0.5rem 1rem; margin-bottom:0.75rem; font-size:0.87rem; }
+        .wo-label { color:#999; }
+        .wo-val { font-weight:600; }
+        .progress-bar { height:8px; background:#e0e0e0; border-radius:4px; overflow:hidden; margin:0.4rem 0; }
+        .progress-fill { height:100%; background:linear-gradient(90deg,#008080,#00cc66); border-radius:4px; }
+        .progress-text { text-align:right; font-size:0.78rem; color:#999; }
+        .wo-links { display:flex; gap:1rem; margin-top:0.5rem; }
+        .wo-link { background:none; border:none; color:#008080; font-weight:700; cursor:pointer; font-size:0.87rem; }
+        .wo-link:hover { text-decoration:underline; }
+
+        /* Reports feed */
+        .rf-item {
+            background:#f8f9fa; border-radius:10px;
+            padding:0.9rem 1rem; border-left:4px solid;
+            margin-bottom:0.75rem; animation:slideIn .3s ease;
+        }
+        .rf-item.minor    { border-left-color:#00cc66; }
+        .rf-item.moderate { border-left-color:#ff9800; }
+        .rf-item.severe   { border-left-color:#ff3366; }
+        .rf-head { display:flex; justify-content:space-between; margin-bottom:0.35rem; }
+        .rf-sev { font-weight:700; font-size:0.85rem; text-transform:uppercase; }
+        .rf-sev.minor    { color:#009944; }
+        .rf-sev.moderate { color:#e07a00; }
+        .rf-sev.severe   { color:#cc1144; }
+        .rf-time { font-size:0.78rem; color:#999; }
+        .rf-loc { font-size:0.87rem; margin-bottom:0.5rem; }
+        .rf-user { font-size:0.78rem; color:#999; margin-bottom:0.6rem; }
+        .rf-actions { display:flex; gap:0.75rem; }
+        .rf-btn { background:none; border:none; color:#008080; font-weight:700; cursor:pointer; font-size:0.82rem; }
+        .rf-btn:hover { text-decoration:underline; }
+        .reports-scroll { max-height:560px; overflow-y:auto; }
+        @keyframes slideIn { from{opacity:0;transform:translateY(-8px)} to{opacity:1;transform:translateY(0)} }
+
+        /* Analytics / leaderboard */
+        .analytics-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:1.2rem; }
+        .a-card { background:#f8f9fa; border-radius:12px; padding:1.3rem; }
+        .a-card h4 { font-size:0.9rem; color:#008080; font-weight:700; margin-bottom:1rem; }
+        .leader { display:flex; align-items:center; gap:0.9rem; padding:0.6rem 0; border-bottom:1px solid #eee; }
+        .leader-rank { font-size:1.4rem; }
+        .leader-name { flex:1; font-weight:600; font-size:0.88rem; }
+        .leader-score { font-size:0.82rem; color:#777; }
+        .bar-chart { display:flex; flex-direction:column; gap:0.6rem; }
+        .bar-row { display:flex; align-items:center; gap:0.75rem; font-size:0.82rem; }
+        .bar-label { width:90px; text-align:right; color:#777; }
+        .bar-track { flex:1; height:10px; background:#e0e0e0; border-radius:5px; overflow:hidden; }
+        .bar-fill { height:100%; border-radius:5px; background:linear-gradient(90deg,#008080,#00cc66); }
+        .bar-val { width:35px; color:#333; font-weight:600; }
+
+        /* Gallery */
+        .gallery-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:1.2rem; }
+        .g-card { background:white; border-radius:12px; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,0.07); }
+        .g-split { display:grid; grid-template-columns:1fr 1fr; height:180px; }
+        .g-before, .g-after {
+            display:flex; align-items:center; justify-content:center;
+            font-weight:700; font-size:1.1rem; color:white;
+        }
+        .g-before { background:linear-gradient(135deg,#ff3366,#ff7043); }
+        .g-after  { background:linear-gradient(135deg,#008080,#00cc66); }
+        .g-info { padding:0.9rem 1rem; }
+        .g-loc { font-weight:700; font-size:0.9rem; }
+        .g-date { font-size:0.8rem; color:#999; margin-top:3px; }
+
+        /* Filter / action btns */
+        .r-filter {
+            background:white; border:2px solid #e0e0e0;
+            padding:0.45rem 0.9rem; border-radius:8px;
+            font-family:sans-serif; cursor:pointer; font-size:0.87rem;
+        }
+        .r-action-btn {
+            background:#008080; border:none; color:white;
+            padding:0.5rem 1rem; border-radius:8px;
+            font-weight:700; cursor:pointer; font-size:0.85rem;
+            transition:background .25s;
+        }
+        .r-action-btn:hover { background:#006666; }
+        .beta-badge { background:#ff9800; color:white; font-size:0.72rem; font-weight:700; padding:0.2rem 0.6rem; border-radius:10px; text-transform:uppercase; }
+
+        /* route optimizer */
+        .opt-wrap { background:#f8f9fa; border-radius:12px; padding:1.3rem; margin-top:1rem; }
+        .opt-wrap h4 { font-size:0.9rem; color:#008080; font-weight:700; margin-bottom:1rem; }
+        .opt-btn {
+            width:100%; background:#008080; color:white; border:none;
+            padding:0.9rem; border-radius:10px; font-weight:700;
+            font-size:0.95rem; cursor:pointer; margin-bottom:1rem;
+            transition:all .25s;
+        }
+        .opt-btn:hover { background:#006666; transform:translateY(-2px); }
+        .opt-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:0.75rem; }
+        .os-card { text-align:center; background:white; border-radius:8px; padding:0.75rem; box-shadow:0 1px 4px rgba(0,0,0,0.06); }
+        .os-val { font-size:1.4rem; font-weight:700; color:#008080; }
+        .os-lbl { font-size:0.75rem; color:#999; margin-top:3px; }
+
+        @media(max-width:1200px) {
+            .road-grid { grid-template-columns:1fr; }
+            .pipeline-wrap { grid-template-columns:repeat(2,1fr); }
+            .analytics-grid { grid-template-columns:1fr; }
+        }
+        @media(max-width:768px) {
+            .road-stats-grid { grid-template-columns:repeat(2,1fr); }
+            .pipeline-wrap { grid-template-columns:1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Header (reuses bin admin styles) -->
+<header class="admin-header">
+    <div class="header-content">
+        <div class="logo-section">
+            <img src="logo.png" alt="logo" height="50px" width="70px">
+            <h1>Road Guardian Admin</h1>
+            <span class="road-admin-badge">🛣️ Road Module</span>
+        </div>
+        <div style="display:flex;gap:10px;">
+            <button class="logout-btn" onclick="location.href='admin-dashboard.html'">🗑️ Bin Admin</button>
+            <button class="logout-btn" onclick="location.href='pothole-detector.html'">📱 Public App</button>
+            <button class="logout-btn" onclick="location.href='index.html'">← Home</button>
+        </div>
+    </div>
+</header>
+
+<div class="admin-container">
+
+    <!-- Stats Row -->
+    <div class="road-stats-grid">
+        <div class="road-stat-card total">
+            <div class="rsc-icon">📍</div>
+            <div>
+                <div class="rsc-value" id="total-potholes">247</div>
+                <div class="rsc-label">Total Reports</div>
+                <div class="rsc-trend">↗ +12% this week</div>
+            </div>
+        </div>
+        <div class="road-stat-card pending">
+            <div class="rsc-icon">⏳</div>
+            <div>
+                <div class="rsc-value" id="pending-potholes">89</div>
+                <div class="rsc-label">Pending Verification</div>
+                <div class="rsc-trend" style="color:#ff9800;">Needs attention</div>
+            </div>
+        </div>
+        <div class="road-stat-card sched">
+            <div class="rsc-icon">📅</div>
+            <div>
+                <div class="rsc-value" id="scheduled-repairs">34</div>
+                <div class="rsc-label">Repair Scheduled</div>
+                <div class="rsc-trend" style="color:#4285F4;">Next 7 days</div>
+            </div>
+        </div>
+        <div class="road-stat-card fixed">
+            <div class="rsc-icon">✅</div>
+            <div>
+                <div class="rsc-value" id="fixed-potholes">124</div>
+                <div class="rsc-label">Fixed This Month</div>
+                <div class="rsc-trend">↗ +18% vs last month</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Row 1: Heatmap + Live Feed -->
+    <div class="road-grid" style="grid-template-columns:2fr 1fr;margin-bottom:1.5rem;">
+        <div class="r-panel">
+            <div class="r-panel-header">
+                <h2>🗺️ Pothole Density Heatmap</h2>
+                <div style="display:flex;gap:0.75rem;align-items:center;">
+                    <select class="r-filter" id="heatmap-filter">
+                        <option value="all">All Severities</option>
+                        <option value="severe">Hazards Only</option>
+                        <option value="moderate">Potholes Only</option>
+                        <option value="minor">Surface Wear Only</option>
+                    </select>
+                    <button class="r-action-btn" onclick="refreshAdminMap()">🔄</button>
+                </div>
+            </div>
+            <div class="r-panel-body">
+                <div id="admin-map"></div>
+                <div class="legend-strip">
+                    <span>Low</span>
+                    <div class="legend-bar"></div>
+                    <span>High</span>
+                </div>
+                <div style="margin-top:1.2rem;">
+                    <h4 style="font-size:0.9rem;color:#008080;font-weight:700;margin-bottom:0.75rem;">🔥 Critical Hotspots</h4>
+                    <div class="hotspot-item">
+                        <div><div class="hotspot-name">Main Street District</div><div class="hotspot-count">28 reports</div></div>
+                        <button class="hs-btn">View</button>
+                    </div>
+                    <div class="hotspot-item">
+                        <div><div class="hotspot-name">Highway Junction 5</div><div class="hotspot-count">19 reports</div></div>
+                        <button class="hs-btn">View</button>
+                    </div>
+                    <div class="hotspot-item" style="border-left-color:#ff9800;">
+                        <div><div class="hotspot-name">Industrial Zone</div><div class="hotspot-count">15 reports</div></div>
+                        <button class="hs-btn">View</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="r-panel">
+            <div class="r-panel-header">
+                <h2>📱 Live Report Feed</h2>
+                <span class="live-label"><span class="live-dot"></span>LIVE</span>
+            </div>
+            <div class="r-panel-body" style="padding:0;">
+                <div class="reports-scroll" id="reports-feed" style="padding:1rem;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Row 2: Pipeline -->
+    <div class="r-panel" style="margin-bottom:1.5rem;">
+        <div class="r-panel-header">
+            <h2>🔄 Repair Status Pipeline</h2>
+            <button class="r-action-btn" onclick="refreshPipeline()">🔄 Refresh</button>
+        </div>
+        <div class="r-panel-body">
+            <div class="pipeline-wrap">
+                <div class="pipe-stage detected">
+                    <div class="pipe-icon">📍</div>
+                    <div class="pipe-title">Detected</div>
+                    <div class="pipe-count">89</div>
+                    <div class="pipe-items" id="detected-items"></div>
+                </div>
+                <div class="pipe-stage verified">
+                    <div class="pipe-icon">✓</div>
+                    <div class="pipe-title">Verified</div>
+                    <div class="pipe-count">56</div>
+                    <div class="pipe-items" id="verified-items"></div>
+                </div>
+                <div class="pipe-stage scheduled">
+                    <div class="pipe-icon">📅</div>
+                    <div class="pipe-title">Scheduled</div>
+                    <div class="pipe-count">34</div>
+                    <div class="pipe-items" id="scheduled-items"></div>
+                </div>
+                <div class="pipe-stage fixed">
+                    <div class="pipe-icon">✅</div>
+                    <div class="pipe-title">Fixed</div>
+                    <div class="pipe-count">68</div>
+                    <div class="pipe-items" id="fixed-items"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Row 3: Contractor + Prediction -->
+    <div class="road-grid" style="margin-bottom:1.5rem;">
+        <div class="r-panel">
+            <div class="r-panel-header">
+                <h2>👷 Contractor Work Orders</h2>
+                <div style="display:flex;gap:0.75rem;align-items:center;">
+                    <select class="r-filter">
+                        <option>All Contractors</option>
+                        <option>RoadFix Inc.</option>
+                        <option>CityWorks Ltd.</option>
+                    </select>
+                    <button class="r-action-btn">+ New Order</button>
+                </div>
+            </div>
+            <div class="r-panel-body">
+                <div class="wo-card">
+                    <div class="wo-head">
+                        <div class="wo-id">WO-2024-156</div>
+                        <div class="wo-status active">In Progress</div>
+                    </div>
+                    <div class="wo-details">
+                        <span class="wo-label">Contractor</span><span class="wo-val">RoadFix Inc.</span>
+                        <span class="wo-label">Location</span><span class="wo-val">Main Street Zone A</span>
+                        <span class="wo-label">Potholes</span><span class="wo-val">12 items</span>
+                        <span class="wo-label">Priority</span><span class="wo-val" style="color:#ff3366;">HIGH</span>
+                    </div>
+                    <div class="progress-bar"><div class="progress-fill" style="width:65%"></div></div>
+                    <div class="progress-text">65% Complete</div>
+                    <div class="wo-links">
+                        <button class="wo-link">View Route</button>
+                        <button class="wo-link">Track Progress</button>
+                    </div>
+                </div>
+                <div class="wo-card" style="border-left-color:#4285F4;">
+                    <div class="wo-head">
+                        <div class="wo-id">WO-2024-157</div>
+                        <div class="wo-status scheduled">Scheduled</div>
+                    </div>
+                    <div class="wo-details">
+                        <span class="wo-label">Contractor</span><span class="wo-val">CityWorks Ltd.</span>
+                        <span class="wo-label">Location</span><span class="wo-val">Highway Junction 5</span>
+                        <span class="wo-label">Potholes</span><span class="wo-val">19 items</span>
+                        <span class="wo-label">Start Date</span><span class="wo-val">Feb 15, 2026</span>
+                    </div>
+                    <div class="wo-links">
+                        <button class="wo-link">Optimize Route</button>
+                        <button class="wo-link">View Details</button>
+                    </div>
+                </div>
+                <div class="opt-wrap">
+                    <h4>🗺️ Daily Route Planner</h4>
+                    <button class="opt-btn">⚡ Generate Optimal Route</button>
+                    <div class="opt-stats">
+                        <div class="os-card"><div class="os-val">8.4 km</div><div class="os-lbl">Distance</div></div>
+                        <div class="os-card"><div class="os-val">~3.5h</div><div class="os-lbl">Est. Time</div></div>
+                        <div class="os-card"><div class="os-val">23</div><div class="os-lbl">Stops</div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="r-panel">
+            <div class="r-panel-header">
+                <h2>🔮 Predictive Maintenance</h2>
+                <span class="beta-badge">AI Beta</span>
+            </div>
+            <div class="r-panel-body">
+                <p style="font-size:0.85rem;color:#777;margin-bottom:1rem;">Roads at highest risk of developing potholes in the next 30 days based on traffic, weather, and age data.</p>
+                <div class="risk-item high">
+                    <div>
+                        <div class="risk-name">Oak Avenue</div>
+                        <div class="risk-tags">
+                            <span class="risk-tag">Heavy Traffic</span>
+                            <span class="risk-tag">Recent Rain</span>
+                            <span class="risk-tag">Age: 8 yrs</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="risk-pct">87%</div>
+                        <div class="risk-pct-label">Risk Score</div>
+                    </div>
+                </div>
+                <div class="risk-item medium">
+                    <div>
+                        <div class="risk-name">Park Road</div>
+                        <div class="risk-tags">
+                            <span class="risk-tag">Medium Traffic</span>
+                            <span class="risk-tag">Age: 6 yrs</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="risk-pct" style="color:#ff9800;">62%</div>
+                        <div class="risk-pct-label">Risk Score</div>
+                    </div>
+                </div>
+                <div class="risk-item" style="border-left-color:#00cc66;">
+                    <div>
+                        <div class="risk-name">New City Bypass</div>
+                        <div class="risk-tags">
+                            <span class="risk-tag">Low Traffic</span>
+                            <span class="risk-tag">Age: 2 yrs</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="risk-pct" style="color:#00cc66;">18%</div>
+                        <div class="risk-pct-label">Risk Score</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Row 4: Analytics -->
+    <div class="r-panel" style="margin-bottom:1.5rem;">
+        <div class="r-panel-header">
+            <h2>📊 Analytics & Insights</h2>
+            <select class="r-filter"><option>Last 7 Days</option><option>Last 30 Days</option><option>This Year</option></select>
+        </div>
+        <div class="r-panel-body">
+            <div class="analytics-grid">
+                <div class="a-card">
+                    <h4>Severity Distribution</h4>
+                    <div class="bar-chart">
+                        <div class="bar-row"><span class="bar-label">Hazards</span><div class="bar-track"><div class="bar-fill" style="width:28%;background:linear-gradient(90deg,#ff3366,#ff6b9d);"></div></div><span class="bar-val">28%</span></div>
+                        <div class="bar-row"><span class="bar-label">Potholes</span><div class="bar-track"><div class="bar-fill" style="width:45%;background:linear-gradient(90deg,#ff9800,#ffcc70);"></div></div><span class="bar-val">45%</span></div>
+                        <div class="bar-row"><span class="bar-label">Wear</span><div class="bar-track"><div class="bar-fill" style="width:27%;background:linear-gradient(90deg,#008080,#00cc66);"></div></div><span class="bar-val">27%</span></div>
+                    </div>
+                </div>
+                <div class="a-card">
+                    <h4>Report Sources</h4>
+                    <div class="bar-chart">
+                        <div class="bar-row"><span class="bar-label">Camera AI</span><div class="bar-track"><div class="bar-fill" style="width:52%;"></div></div><span class="bar-val">52%</span></div>
+                        <div class="bar-row"><span class="bar-label">Manual</span><div class="bar-track"><div class="bar-fill" style="width:31%;background:linear-gradient(90deg,#4285F4,#64b5f6);"></div></div><span class="bar-val">31%</span></div>
+                        <div class="bar-row"><span class="bar-label">Sensor</span><div class="bar-track"><div class="bar-fill" style="width:17%;background:linear-gradient(90deg,#ff9800,#ffcc70);"></div></div><span class="bar-val">17%</span></div>
+                    </div>
+                </div>
+                <div class="a-card">
+                    <h4>🏆 Top Contributors</h4>
+                    <div class="leader"><span class="leader-rank">🥇</span><span class="leader-name">User #A4523</span><span class="leader-score">147 reports</span></div>
+                    <div class="leader"><span class="leader-rank">🥈</span><span class="leader-name">User #B7821</span><span class="leader-score">89 reports</span></div>
+                    <div class="leader"><span class="leader-rank">🥉</span><span class="leader-name">User #C1456</span><span class="leader-score">67 reports</span></div>
+                </div>
+                <div class="a-card">
+                    <h4>Avg. Resolution Time</h4>
+                    <div style="text-align:center;padding:1rem 0;">
+                        <div style="font-size:3.5rem;font-weight:700;color:#008080;">4.2</div>
+                        <div style="color:#777;font-size:0.9rem;">days average</div>
+                        <div style="margin-top:1rem;" class="bar-chart">
+                            <div class="bar-row"><span class="bar-label">Hazards</span><div class="bar-track"><div class="bar-fill" style="width:90%;background:linear-gradient(90deg,#ff3366,#ff6b9d);"></div></div><span class="bar-val">1.8d</span></div>
+                            <div class="bar-row"><span class="bar-label">Potholes</span><div class="bar-track"><div class="bar-fill" style="width:55%;background:linear-gradient(90deg,#ff9800,#ffcc70);"></div></div><span class="bar-val">4.1d</span></div>
+                            <div class="bar-row"><span class="bar-label">Wear</span><div class="bar-track"><div class="bar-fill" style="width:30%;background:linear-gradient(90deg,#008080,#00cc66);"></div></div><span class="bar-val">6.7d</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Row 5: Before/After Gallery -->
+    <div class="r-panel" style="margin-bottom:2rem;">
+        <div class="r-panel-header">
+            <h2>📸 Repair Progress Gallery</h2>
+            <button class="r-action-btn">+ Upload Photos</button>
+        </div>
+        <div class="r-panel-body">
+            <div class="gallery-grid">
+                <div class="g-card">
+                    <div class="g-split">
+                        <div class="g-before">BEFORE</div>
+                        <div class="g-after">AFTER ✓</div>
+                    </div>
+                    <div class="g-info">
+                        <div class="g-loc">Main Street & 5th Ave</div>
+                        <div class="g-date">Completed: Feb 8, 2026</div>
+                    </div>
+                </div>
+                <div class="g-card">
+                    <div class="g-split">
+                        <div class="g-before">BEFORE</div>
+                        <div class="g-after">AFTER ✓</div>
+                    </div>
+                    <div class="g-info">
+                        <div class="g-loc">Park Road Junction</div>
+                        <div class="g-date">Completed: Feb 6, 2026</div>
+                    </div>
+                </div>
+                <div class="g-card">
+                    <div class="g-split">
+                        <div class="g-before">BEFORE</div>
+                        <div class="g-after" style="background:linear-gradient(135deg,#ff9800,#ffd54f);color:#333;">IN PROGRESS</div>
+                    </div>
+                    <div class="g-info">
+                        <div class="g-loc">Industrial Zone Rd</div>
+                        <div class="g-date">Scheduled: Feb 16, 2026</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div><!-- end .admin-container -->
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="pothole-admin.js"></script>
+<script>
+// Initialise admin map with Leaflet
+(function initAdminMap() {
+    const map = L.map('admin-map').setView([19.076, 72.8777], 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+
+    const heat = [
+        { lat:19.0760, lng:72.8777, sev:'severe',   count:28, label:'Main Street – 28 reports' },
+        { lat:19.0800, lng:72.8830, sev:'moderate', count:19, label:'Highway Jn 5 – 19 reports' },
+        { lat:19.0700, lng:72.8700, sev:'minor',    count:9,  label:'Residency Rd – 9 reports'  },
+        { lat:19.0840, lng:72.8760, sev:'severe',   count:15, label:'Industrial Zone – 15 reports'},
+        { lat:19.0680, lng:72.8850, sev:'moderate', count:12, label:'Park Road – 12 reports'    },
+        { lat:19.0720, lng:72.8920, sev:'minor',    count:6,  label:'School Street – 6 reports' }
+    ];
+
+    const colMap = { severe:'#ff3366', moderate:'#ff9800', minor:'#00cc66' };
+
+    heat.forEach(h => {
+        const r = Math.min(8 + h.count * 0.8, 30);
+        const circle = L.circleMarker([h.lat, h.lng], {
+            radius: r,
+            fillColor: colMap[h.sev],
+            color: 'white',
+            weight: 2,
+            opacity: 0.9,
+            fillOpacity: 0.65
+        }).addTo(map);
+        circle.bindPopup(`<strong>${h.label}</strong><br>Severity: ${h.sev}`);
+    });
+
+    setTimeout(() => map.invalidateSize(), 300);
+    window._adminMap = map;
+})();
+
+function refreshAdminMap() {
+    if (window._adminMap) window._adminMap.invalidateSize();
+    showAdminToast('Heatmap refreshed', 'success');
+}
+function refreshPipeline() {
+    showAdminToast('Pipeline refreshed', 'success');
+}
+function showAdminToast(msg, type) {
+    const el = document.createElement('div');
+    el.className = `rg-toast ${type}`;
+    el.style.cssText='position:fixed;top:90px;right:1.5rem;background:white;padding:1rem 1.4rem;border-radius:12px;border-left:4px solid #008080;box-shadow:0 4px 14px rgba(0,0,0,0.13);z-index:9999;font-weight:600;font-size:0.9rem;';
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(()=>{ el.style.opacity='0'; el.style.transition='opacity .3s'; setTimeout(()=>el.remove(),350); },2500);
+}
+</script>
+</body>
+</html>

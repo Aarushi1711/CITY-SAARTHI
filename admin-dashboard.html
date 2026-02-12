@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Bin Buddy</title>
+    <link rel="stylesheet" href="admin-style.css">
+    <link rel="icon" href="logo.png" type="image/x-icon">
+</head>
+<body>
+
+<header class="admin-header">
+    <div class="header-content">
+        <div class="logo-section">
+            <img src="logo.png" alt="logo" height="50px" width="70px">
+            <h1>Admin Dashboard</h1>
+        </div>
+        <div class="admin-actions">
+            <button class="logout-btn" style="margin-right: 10px;" onclick="window.location.href='pothole-admin-dashboard.html'">🛣️ Road Admin</button>
+            <button class="logout-btn" onclick="window.location.href='index.html'">← Back to Main</button>
+        </div>
+    </div>
+</header>
+
+<div class="admin-container">
+    
+    <!-- Stats Overview Cards -->
+    <div class="stats-grid">
+        <div class="stat-card alert-card">
+            <div class="stat-icon">🚨</div>
+            <div class="stat-content">
+                <h3 class="stat-value" id="alertCount">0</h3>
+                <p class="stat-label">Active Alerts</p>
+            </div>
+        </div>
+
+        <div class="stat-card queries-card">
+            <div class="stat-icon">❓</div>
+            <div class="stat-content">
+                <h3 class="stat-value" id="queriesCount">12</h3>
+                <p class="stat-label">Queries Solved Today</p>
+            </div>
+        </div>
+
+        <div class="stat-card emptied-card">
+            <div class="stat-icon">✅</div>
+            <div class="stat-content">
+                <h3 class="stat-value" id="emptiedCount">0</h3>
+                <p class="stat-label">Bins Emptied Today</p>
+            </div>
+        </div>
+
+        <div class="stat-card average-card">
+            <div class="stat-icon">📊</div>
+            <div class="stat-content">
+                <h3 class="stat-value" id="avgFillLevel">0%</h3>
+                <p class="stat-label">Average Fill Level</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="main-grid">
+        
+        <!-- Real-Time Alerts Panel -->
+        <div class="panel alerts-panel">
+            <div class="panel-header">
+                <h2>🚨 Real-Time Alerts</h2>
+                <span class="live-indicator">● LIVE</span>
+            </div>
+            <div class="panel-body">
+                <div id="alertsList" class="alerts-list">
+                    <!-- Alerts will be populated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Bin Status Panel -->
+        <div class="panel bins-panel">
+            <div class="panel-header">
+                <h2>🗑️ Live Bin Percentages</h2>
+                <button class="refresh-btn" onclick="refreshBinData()">🔄 Refresh</button>
+            </div>
+            <div class="panel-body">
+                <div id="binsStatusList" class="bins-status-list">
+                    <!-- Bins will be populated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Queries Panel -->
+        <div class="panel queries-panel">
+            <div class="panel-header">
+                <h2>💬 Recent Queries</h2>
+                <button class="mark-all-btn" onclick="markAllSolved()">Mark All Solved</button>
+            </div>
+            <div class="panel-body">
+                <div id="queriesList" class="queries-list">
+                    <!-- Queries will be populated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Bins Emptied Today Panel -->
+        <div class="panel emptied-panel">
+            <div class="panel-header">
+                <h2>✅ Bins Emptied Today</h2>
+                <span class="date-label" id="todayDate"></span>
+            </div>
+            <div class="panel-body">
+                <div id="emptiedList" class="emptied-list">
+                    <!-- Emptied bins will be populated here -->
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Activity Timeline -->
+    <div class="panel timeline-panel">
+        <div class="panel-header">
+            <h2>📅 Activity Timeline</h2>
+        </div>
+        <div class="panel-body">
+            <div id="activityTimeline" class="activity-timeline">
+                <!-- Timeline events will be populated here -->
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+// Bin data (same as main page)
+const binsData = [
+    {
+        id: "BIN-001",
+        name: "Main Street Bin",
+        location: "Main Street, Zone A",
+        thingspeakChannel: "3185435",
+        fillLevel: 0,
+        status: "Normal",
+        lastEmptied: null
+    },
+    {
+        id: "BIN-002",
+        name: "Park Avenue Bin",
+        location: "Park Avenue, Zone B",
+        thingspeakChannel: "3185435",
+        fillLevel: 0,
+        status: "Normal",
+        lastEmptied: null
+    },
+    {
+        id: "BIN-003",
+        name: "Market Square Bin",
+        location: "Market Square, Zone A",
+        thingspeakChannel: "3185435",
+        fillLevel: 0,
+        status: "Normal",
+        lastEmptied: null
+    },
+    {
+        id: "BIN-004",
+        name: "Station Road Bin",
+        location: "Station Road, Zone C",
+        thingspeakChannel: "3185435",
+        fillLevel: 0,
+        status: "Normal",
+        lastEmptied: null
+    }
+];
+
+const alerts = [];
+const queries = [
+    { id: 1, user: "John Doe", message: "Bin overflow at Market Square", time: "10:30 AM", status: "pending" },
+    { id: 2, user: "Jane Smith", message: "Request for additional bin near Park", time: "09:15 AM", status: "pending" },
+    { id: 3, user: "Mike Johnson", message: "Damaged bin at Station Road", time: "Yesterday", status: "solved" }
+];
+const emptiedToday = [];
+const activityLog = [];
+
+// Initialize page
+function init() {
+    updateTodayDate();
+    updateBinData();
+    updateAlerts();
+    updateQueries();
+    updateEmptiedBins();
+    updateStats();
+    updateActivityTimeline();
+    
+    // Auto-refresh every 5 seconds
+    setInterval(() => {
+        updateBinData();
+        updateAlerts();
+        updateStats();
+    }, 5000);
+}
+
+// Update today's date
+function updateTodayDate() {
+    const today = new Date();
+    const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    document.getElementById('todayDate').textContent = today.toLocaleDateString('en-US', options);
+}
+
+// Fetch bin data from ThingSpeak
+function updateBinData() {
+    binsData.forEach((bin, index) => {
+        fetch(`https://api.thingspeak.com/channels/${bin.thingspeakChannel}/fields/1/last.json`)
+            .then(r => r.json())
+            .then(d => {
+                const previousLevel = bin.fillLevel;
+                bin.fillLevel = parseInt(d.field1) || 0;
+                
+                // Check if bin was emptied
+                if (previousLevel > 70 && bin.fillLevel < 20) {
+                    addEmptiedBin(bin);
+                    addActivityLog(`${bin.name} was emptied`, 'success');
+                }
+                
+                // Update status
+                if (bin.fillLevel >= 80) {
+                    bin.status = "Critical";
+                } else if (bin.fillLevel >= 50) {
+                    bin.status = "Warning";
+                } else {
+                    bin.status = "Normal";
+                }
+                
+                updateBinsList();
+                updateStats();
+            });
+    });
+}
+
+// Update bins list display
+function updateBinsList() {
+    const container = document.getElementById('binsStatusList');
+    container.innerHTML = '';
+    
+    binsData.forEach(bin => {
+        const binItem = document.createElement('div');
+        binItem.className = `bin-status-item ${bin.status.toLowerCase()}`;
+        
+        let statusIcon = '🟢';
+        if (bin.status === 'Critical') statusIcon = '🔴';
+        else if (bin.status === 'Warning') statusIcon = '🟡';
+        
+        binItem.innerHTML = `
+            <div class="bin-status-header">
+                <div class="bin-status-title">
+                    <span class="status-icon">${statusIcon}</span>
+                    <strong>${bin.name}</strong>
+                </div>
+                <span class="fill-percentage ${bin.status.toLowerCase()}">${bin.fillLevel}%</span>
+            </div>
+            <div class="bin-status-location">${bin.location}</div>
+            <div class="bin-progress-bar">
+                <div class="bin-progress-fill ${bin.status.toLowerCase()}" style="width: ${bin.fillLevel}%"></div>
+            </div>
+            <div class="bin-status-footer">
+                <span class="status-badge ${bin.status.toLowerCase()}">${bin.status}</span>
+                <button class="action-btn" onclick="markAsEmptied('${bin.id}')">Mark as Emptied</button>
+            </div>
+        `;
+        
+        container.appendChild(binItem);
+    });
+}
+
+// Update alerts
+function updateAlerts() {
+    // Clear old alerts
+    alerts.length = 0;
+    
+    // Generate alerts based on bin status
+    binsData.forEach(bin => {
+        if (bin.fillLevel >= 80) {
+            alerts.push({
+                type: 'critical',
+                bin: bin.name,
+                message: `Critical fill level (${bin.fillLevel}%)`,
+                time: 'Just now'
+            });
+        } else if (bin.fillLevel >= 70) {
+            alerts.push({
+                type: 'warning',
+                bin: bin.name,
+                message: `High fill level (${bin.fillLevel}%)`,
+                time: '2 mins ago'
+            });
+        }
+    });
+    
+    displayAlerts();
+}
+
+// Display alerts
+function displayAlerts() {
+    const container = document.getElementById('alertsList');
+    
+    if (alerts.length === 0) {
+        container.innerHTML = '<div class="no-alerts">✅ No active alerts - All systems normal</div>';
+        return;
+    }
+    
+    container.innerHTML = '';
+    alerts.forEach(alert => {
+        const alertItem = document.createElement('div');
+        alertItem.className = `alert-item ${alert.type}`;
+        
+        const icon = alert.type === 'critical' ? '🚨' : '⚠️';
+        
+        alertItem.innerHTML = `
+            <div class="alert-icon">${icon}</div>
+            <div class="alert-content">
+                <div class="alert-header">
+                    <strong>${alert.bin}</strong>
+                    <span class="alert-time">${alert.time}</span>
+                </div>
+                <div class="alert-message">${alert.message}</div>
+            </div>
+            <button class="dismiss-btn" onclick="dismissAlert(this)">×</button>
+        `;
+        
+        container.appendChild(alertItem);
+    });
+}
+
+// Display queries
+function updateQueries() {
+    const container = document.getElementById('queriesList');
+    container.innerHTML = '';
+    
+    queries.forEach(query => {
+        const queryItem = document.createElement('div');
+        queryItem.className = `query-item ${query.status}`;
+        
+        queryItem.innerHTML = `
+            <div class="query-header">
+                <strong>${query.user}</strong>
+                <span class="query-time">${query.time}</span>
+            </div>
+            <div class="query-message">${query.message}</div>
+            <div class="query-footer">
+                <span class="query-status ${query.status}">${query.status === 'solved' ? '✅ Solved' : '⏳ Pending'}</span>
+                ${query.status === 'pending' ? `<button class="solve-btn" onclick="solveQuery(${query.id})">Mark as Solved</button>` : ''}
+            </div>
+        `;
+        
+        container.appendChild(queryItem);
+    });
+}
+
+// Display emptied bins
+function updateEmptiedBins() {
+    const container = document.getElementById('emptiedList');
+    
+    if (emptiedToday.length === 0) {
+        container.innerHTML = '<div class="no-data">No bins emptied yet today</div>';
+        return;
+    }
+    
+    container.innerHTML = '';
+    emptiedToday.forEach(item => {
+        const emptiedItem = document.createElement('div');
+        emptiedItem.className = 'emptied-item';
+        
+        emptiedItem.innerHTML = `
+            <div class="emptied-icon">✅</div>
+            <div class="emptied-content">
+                <strong>${item.bin}</strong>
+                <span class="emptied-time">${item.time}</span>
+            </div>
+        `;
+        
+        container.appendChild(emptiedItem);
+    });
+}
+
+// Add emptied bin
+function addEmptiedBin(bin) {
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+    
+    emptiedToday.unshift({
+        bin: bin.name,
+        time: timeStr
+    });
+    
+    updateEmptiedBins();
+    updateStats();
+}
+
+// Mark bin as emptied manually
+function markAsEmptied(binId) {
+    const bin = binsData.find(b => b.id === binId);
+    if (bin) {
+        bin.fillLevel = 0;
+        bin.status = "Normal";
+        addEmptiedBin(bin);
+        addActivityLog(`${bin.name} marked as emptied`, 'success');
+        updateBinsList();
+        updateStats();
+    }
+}
+
+// Update stats
+function updateStats() {
+    document.getElementById('alertCount').textContent = alerts.length;
+    document.getElementById('emptiedCount').textContent = emptiedToday.length;
+    
+    const solvedCount = queries.filter(q => q.status === 'solved').length;
+    document.getElementById('queriesCount').textContent = solvedCount;
+    
+    const avgFill = Math.round(binsData.reduce((sum, bin) => sum + bin.fillLevel, 0) / binsData.length);
+    document.getElementById('avgFillLevel').textContent = avgFill + '%';
+}
+
+// Solve query
+function solveQuery(queryId) {
+    const query = queries.find(q => q.id === queryId);
+    if (query) {
+        query.status = 'solved';
+        addActivityLog(`Query from ${query.user} resolved`, 'info');
+        updateQueries();
+        updateStats();
+    }
+}
+
+// Mark all queries as solved
+function markAllSolved() {
+    queries.forEach(q => q.status = 'solved');
+    addActivityLog('All pending queries marked as solved', 'info');
+    updateQueries();
+    updateStats();
+}
+
+// Dismiss alert
+function dismissAlert(button) {
+    button.closest('.alert-item').remove();
+    alerts.pop();
+    updateStats();
+}
+
+// Refresh bin data
+function refreshBinData() {
+    updateBinData();
+    addActivityLog('Bin data refreshed', 'info');
+}
+
+// Activity timeline
+function addActivityLog(message, type) {
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+    
+    activityLog.unshift({
+        message: message,
+        time: timeStr,
+        type: type
+    });
+    
+    // Keep only last 10 activities
+    if (activityLog.length > 10) {
+        activityLog.pop();
+    }
+    
+    updateActivityTimeline();
+}
+
+function updateActivityTimeline() {
+    const container = document.getElementById('activityTimeline');
+    container.innerHTML = '';
+    
+    if (activityLog.length === 0) {
+        container.innerHTML = '<div class="no-data">No recent activity</div>';
+        return;
+    }
+    
+    activityLog.forEach(activity => {
+        const activityItem = document.createElement('div');
+        activityItem.className = `timeline-item ${activity.type}`;
+        
+        let icon = 'ℹ️';
+        if (activity.type === 'success') icon = '✅';
+        else if (activity.type === 'warning') icon = '⚠️';
+        
+        activityItem.innerHTML = `
+            <div class="timeline-icon">${icon}</div>
+            <div class="timeline-content">
+                <div class="timeline-message">${activity.message}</div>
+                <div class="timeline-time">${activity.time}</div>
+            </div>
+        `;
+        
+        container.appendChild(activityItem);
+    });
+}
+
+// Initialize on page load
+window.addEventListener('load', init);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bin Buddy</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="logo.png" type="image/x-icon">
+    <!-- Leaflet CSS for Maps -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+
+<body>
+
+<header class="main-header">
+    <div class="logo">
+        <img src="logo.png" alt="logo" height="50px" width="70px">
+    </div>
+    <nav class="main-nav">
+        <ul>
+            <li><a href="#">Home</a></li>
+            <li><a href="#case-studies">For Whom</a></li>
+            <li><a href="#nearby-bins">Nearby Bins</a></li>
+            <li><a href="pothole-detector.html">🛣️ Road Guardian</a></li>
+            <li><a href="#footer">Queries</a></li>
+        </ul>
+    </nav>
+    <div class="user-actions">
+        <button class="check-now" onclick="navigateToAdmin()">Admin Dashboard</button>
+    </div>
+</header>
+
+<section class="hero">
+    <div class="hero-content">
+        <p class="subtitle">Bin Buddy</p>
+        <h1 class="main-title">An Aid to Waste<br> Management Systems</h1>
+    </div>
+</section>
+
+<section class="room-previews">
+    <div class="preview-card">
+        <img src="graphs.png" alt="Graph">
+        <h3>View Analytics</h3>
+        <p>Get real-time analysis of your bin usage</p>
+    </div>
+    <div class="preview-card">
+        <img src="bin.png" alt="bin img">
+        <h3>Bin Status</h3>
+        <p>Check your bin's live status</p>
+    </div>
+    <div class="preview-card">
+        <img src="location.png" alt="location">
+        <h3>Live location</h3>
+        <p>Check your bin's live location</p>
+    </div>
+</section>
+
+<section class="case-studies" id="case-studies">
+    <h2 class="case-title">For Whom</h2>
+
+    <div class="case-grid">
+        <!-- Public Places -->
+        <div class="case-card">
+            <img src="publicplace.jpg" alt="Public Place">
+            <span class="case-badge">Public Space</span>
+            <div class="case-overlay">
+                <div class="case-overlay-content">
+                    <h3>PUBLIC PLACE</h3>
+                    <button onclick="openModal('recycling')">
+                        Read more →
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stadiums-->
+        <div class="case-card">
+            <img src="stadium.jpg" alt="Stadium">
+            <span class="case-badge">Stadiums</span>
+            <div class="case-overlay">
+                <div class="case-overlay-content">
+                    <h3>Stadiums</h3>
+                    <button onclick="openModal('retail')">
+                        Read more →
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Educational Institute-->
+        <div class="case-card">
+            <img src="education_institute.jpeg" alt="Educational Institute">
+            <span class="case-badge">Educational Institute</span>
+            <div class="case-overlay">
+                <div class="case-overlay-content">
+                    <h3>Educational Institute</h3>
+                    <button onclick="openModal('recycling')">
+                        Read more →
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Commercial & Corporate Areas -->
+        <div class="case-card">
+            <img src="Commercial & Corporate Areas.jpg" alt="Commercial & Corporate Areas">
+             <span class="case-badge">Commercial & Corporate Areas</span>
+            <div class="case-overlay">
+                <div class="case-overlay-content">
+                    <h3>Commercial & Corporate Areas</h3>
+                    <button onclick="openModal('offices')">
+                        Read more →
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hospitals -->
+        <div class="case-card">
+            <img src="hospital.jpg" alt="Healthcare Facilities">
+            <span class="case-badge">Healthcare Facilities</span>
+            <div class="case-overlay">
+                <div class="case-overlay-content">
+                    <h3>Healthcare Facilities</h3>
+                    <button onclick="openModal('hospitals')">
+                        Read more →
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Airport-->
+        <div class="case-card">
+            <img src="airport.jpeg" alt="Airports">
+            <span class="case-badge">Airports</span>
+            <div class="case-overlay">
+                <div class="case-overlay-content">
+                    <h3>Airports</h3>
+                    <button onclick="openModal('recycling')">
+                        Read more →
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Event & Crowd-Based Locations -->
+        <div class="case-card">
+            <img src="weddings.jpg" alt="Weddings">
+            <span class="case-badge">Weddings</span>
+            <div class="case-overlay">
+                <div class="case-overlay-content">
+                    <h3>Weddings</h3>
+                    <button onclick="openModal('retail')">
+                        Read more →
+                    </button>
+                </div>
+            </div>
+        </div>
+ 
+        <!-- Public Transport Hubs-->
+        <div class="case-card">
+            <img src="publictransport.jpg" alt="Public Transport Hub">
+            <span class="case-badge">Public Transport Hubs</span>
+            <div class="case-overlay">
+                <div class="case-overlay-content">
+                    <h3>Public Transport Hubs</h3>
+                    <button onclick="openModal('retail')">
+                        Read more →
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- NEW SECTION: Nearby Bins with Map -->
+<section class="nearby-bins-section" id="nearby-bins">
+    <div class="nearby-header">
+        <h2 class="section-heading">AROUND YOU</h2>
+        <p class="section-subtitle">Find nearby smart bins and monitor their status</p>
+    </div>
+
+    <!-- Map Container -->
+    <div class="map-wrapper">
+        <div id="binMap" class="bin-map"></div>
+    </div>
+
+    <!-- Bins List -->
+    <div class="bins-list-container">
+        <h3 class="bins-list-title">Nearby Bins</h3>
+        <div id="binsList" class="bins-list">
+            <!-- Bins will be dynamically populated here -->
+        </div>
+        <button class="show-all-bins" onclick="showAllBins()">Show all nearby bins</button>
+    </div>
+</section>
+
+<!-- Bin Details Modal -->
+<div class="bin-details-modal" id="binDetailsModal">
+    <div class="bin-modal-content">
+        <span class="modal-close" onclick="closeBinDetails()">&times;</span>
+        
+        <div class="bin-modal-header">
+            <h2 id="modalBinName">BIN-001</h2>
+            <span class="bin-modal-distance" id="modalBinDistance">325 m away</span>
+        </div>
+
+        <div class="bin-modal-body">
+            <!-- Live Bin Status with SVG -->
+            <div class="modal-section">
+                <h3 class="modal-section-title">Live Bin Status</h3>
+                <div class="bin-status-display">
+                    <div class="bin-svg-wrapper">
+                        <svg id="modalBinSVG" width="200" height="260" viewBox="0 0 200 260">
+                            <!-- BIN OUTLINE -->
+                            <path d="M50 50 L150 50 L135 220 L65 220 Z"
+                                  fill="none"
+                                  stroke="#008080"
+                                  stroke-width="5"
+                                  stroke-linejoin="round" />
+                            
+                            <!-- MASK (CLIP) -->
+                            <clipPath id="modalBinMask">
+                                <path d="M50 50 L150 50 L135 220 L65 220 Z"></path>
+                            </clipPath>
+                            
+                            <!-- TRASH FILL -->
+                            <rect id="modalTrashFill"
+                                x="50"
+                                y="220"
+                                width="100"
+                                height="0"
+                                fill="#00cc66"
+                                clip-path="url(#modalBinMask)" />
+                            
+                            <!-- LID -->
+                            <rect id="modalLid"
+                                x="42"
+                                y="30"
+                                width="120"
+                                height="18"
+                                fill="#008080"
+                                rx="5" />
+                        </svg>
+                        <p class="modal-bin-percent" id="modalBinPercent">0%</p>
+                    </div>
+                    
+                    <div class="bin-status-info">
+                        <div class="status-item">
+                            <span class="status-label">Fill Level:</span>
+                            <span class="status-value" id="modalFillLevel">0%</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Status:</span>
+                            <span class="status-value" id="modalStatus">Empty</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Distance:</span>
+                            <span class="status-value" id="modalDistance">N/A cm</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Chart -->
+            <div class="modal-section">
+                <h3 class="modal-section-title">Analytics - Fill Level Over Time</h3>
+                <div class="modal-chart-container">
+                    <iframe id="modalAnalyticsChart" 
+                            src="" 
+                            frameborder="0"
+                            width="100%"
+                            height="300">
+                    </iframe>
+                </div>
+            </div>
+
+            <!-- Ultrasonic Distance Chart -->
+            <div class="modal-section">
+                <h3 class="modal-section-title">Ultrasonic Distance Measurement</h3>
+                <div class="modal-chart-container">
+                    <iframe id="modalDistanceChart" 
+                            src="" 
+                            frameborder="0"
+                            width="100%"
+                            height="300">
+                    </iframe>
+                </div>
+            </div>
+
+            <!-- Bin Location Map -->
+            <div class="modal-section">
+                <h3 class="modal-section-title">Bin Location</h3>
+                <div class="modal-chart-container">
+                    <iframe id="modalLocationMap" 
+                            src="" 
+                            frameborder="0"
+                            width="100%"
+                            height="300">
+                    </iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<footer id="footer">
+    <!-- Footer content -->
+</footer>
+
+<!-- Modal for case studies -->
+<div class="modal" id="caseModal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <h2 id="modalTitle"></h2>
+        <p id="modalText"></p>
+    </div>
+</div>
+
+<script>
+// Bin data with locations (modify coordinates to your actual bin locations)
+const binsData = [
+    {
+        id: "BIN-001",
+        name: "Main Street Bin",
+        location: "Main Street, Zone A",
+        lat: 28.6950,  // Adjusted for more realistic distances
+        lng: 77.2290,
+        thingspeakChannel: "3185435",
+        fillLevel: 0,
+        status: "Empty",
+        distance: 0
+    },
+    {
+        id: "BIN-002",
+        name: "Park Avenue Bin",
+        location: "Park Avenue, Zone B",
+        lat: 28.7050,  // About 1.1 km from default location
+        lng: 77.2390,
+        thingspeakChannel: "3185435",
+        fillLevel: 0,
+        status: "Empty",
+        distance: 0
+    },
+    {
+        id: "BIN-003",
+        name: "Market Square Bin",
+        location: "Market Square, Zone A",
+        lat: 28.6750,  // About 1.1 km south
+        lng: 77.2090,
+        thingspeakChannel: "3185435",
+        fillLevel: 0,
+        status: "Empty",
+        distance: 0
+    },
+    {
+        id: "BIN-004",
+        name: "Station Road Bin",
+        location: "Station Road, Zone C",
+        lat: 28.7150,  // About 3.3 km away
+        lng: 77.2490,
+        thingspeakChannel: "3185435",
+        fillLevel: 0,
+        status: "Empty",
+        distance: 0
+    }
+];
+
+let map;
+let userMarker;
+let binMarkers = [];
+let userLocation = null;
+
+// Initialize map using Leaflet
+function initMap() {
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                userLocation = {
+                    lat: position.coords.latitude,
+                    lng: position.coords.longitude
+                };
+                createMap(userLocation);
+            },
+            (error) => {
+                userLocation = { lat: 28.6850, lng: 77.2190 };
+                createMap(userLocation);
+            }
+        );
+    } else {
+        userLocation = { lat: 28.6850, lng: 77.2190 };
+        createMap(userLocation);
+    }
+}
+
+function createMap(center) {
+    // Initialize Leaflet map
+    map = L.map('binMap').setView([center.lat, center.lng], 15);
+
+    // Add OpenStreetMap tiles
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors',
+        maxZoom: 19
+    }).addTo(map);
+
+    // Add user location marker (blue dot)
+    const userIcon = L.divIcon({
+        className: 'user-location-marker',
+        html: '<div style="width: 20px; height: 20px; background: #4285F4; border: 3px solid white; border-radius: 50%; box-shadow: 0 0 10px rgba(66,133,244,0.5);"></div>',
+        iconSize: [20, 20],
+        iconAnchor: [10, 10]
+    });
+
+    userMarker = L.marker([center.lat, center.lng], { icon: userIcon }).addTo(map);
+    userMarker.bindPopup("Your Location");
+
+    // Add bin markers
+    binsData.forEach((bin, index) => {
+        const binPosition = [bin.lat, bin.lng];
+        
+        // Calculate distance
+        const distance = calculateDistance(center, { lat: bin.lat, lng: bin.lng });
+        bin.distance = distance;
+        
+        // Debug: Log distances
+        console.log(`${bin.name}: ${distance} meters (${(distance/1000).toFixed(2)} km)`);
+
+        // Create marker with color based on fill level
+        const binIcon = createBinIcon(bin.fillLevel);
+        const marker = L.marker(binPosition, { icon: binIcon }).addTo(map);
+        
+        marker.bindPopup(`<b>${bin.name}</b><br>${bin.location}`);
+        marker.on('click', () => {
+            showBinDetails(bin);
+        });
+
+        binMarkers.push({ marker: marker, bin: bin, index: index });
+    });
+
+    // Update bins list
+    updateBinsList();
+    
+    // Fetch bin data periodically
+    updateBinData();
+    setInterval(updateBinData, 10000);
+}
+
+// Create bin icon with color based on fill level
+function createBinIcon(fillLevel) {
+    let color = "#00cc66"; // Green
+    if (fillLevel >= 80) color = "#E91E63"; // Red/Pink
+    else if (fillLevel >= 50) color = "#ffcc00"; // Yellow
+
+    return L.divIcon({
+        className: 'bin-location-marker',
+        html: `<div style="width: 16px; height: 16px; background: ${color}; border: 3px solid white; border-radius: 50%; box-shadow: 0 0 10px rgba(0,0,0,0.3);"></div>`,
+        iconSize: [16, 16],
+        iconAnchor: [8, 8]
+    });
+}
+
+// Calculate distance between two points using Haversine formula (in meters)
+function calculateDistance(point1, point2) {
+    const R = 6371000; // Earth's radius in meters (more precise)
+    const φ1 = point1.lat * Math.PI / 180;
+    const φ2 = point2.lat * Math.PI / 180;
+    const Δφ = (point2.lat - point1.lat) * Math.PI / 180;
+    const Δλ = (point2.lng - point1.lng) * Math.PI / 180;
+
+    const a = Math.sin(Δφ / 2) * Math.sin(Δφ / 2) +
+              Math.cos(φ1) * Math.cos(φ2) *
+              Math.sin(Δλ / 2) * Math.sin(Δλ / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+
+    const distance = R * c; // Distance in meters
+    
+    // Round to nearest meter
+    return Math.round(distance);
+}
+
+// Update bins list with correct color indicators
+function updateBinsList() {
+    const binsList = document.getElementById('binsList');
+    binsList.innerHTML = '';
+
+    const sortedBins = [...binsData].sort((a, b) => a.distance - b.distance);
+
+    sortedBins.forEach(bin => {
+        const binItem = document.createElement('div');
+        binItem.className = 'bin-list-item';
+        binItem.onclick = () => showBinDetails(bin);
+
+        const fillStatus = bin.fillLevel >= 80 ? 'critical' : bin.fillLevel >= 50 ? 'warning' : 'normal';
+        
+        // Determine color based on fill level
+        let dotColor = "#00cc66"; // Green
+        if (bin.fillLevel >= 80) dotColor = "#E91E63"; // Red/Pink
+        else if (bin.fillLevel >= 50) dotColor = "#ffcc00"; // Yellow
+        
+        binItem.innerHTML = `
+            <div class="bin-icon">
+                <svg width="40" height="40" viewBox="0 0 40 40">
+                    <circle cx="20" cy="20" r="18" fill="${dotColor}" stroke="white" stroke-width="3"/>
+                </svg>
+            </div>
+            <div class="bin-info">
+                <h4 class="bin-name">${bin.name}</h4>
+                <p class="bin-location">${bin.location}</p>
+                <span class="bin-fill-badge ${fillStatus}">${bin.fillLevel}% Full</span>
+            </div>
+            <div class="bin-distance-arrow">
+                <span class="distance-value">${bin.distance} m away</span>
+                <span class="arrow">→</span>
+            </div>
+        `;
+
+        binsList.appendChild(binItem);
+    });
+}
+
+// Fetch bin data from ThingSpeak
+function updateBinData() {
+    binsData.forEach((bin, index) => {
+        fetch(`https://api.thingspeak.com/channels/${bin.thingspeakChannel}/fields/1/last.json`)
+            .then(r => r.json())
+            .then(d => {
+                bin.fillLevel = parseInt(d.field1) || 0;
+                updateBinsList();
+                updateBinMarkerColor(index);
+            });
+
+        fetch(`https://api.thingspeak.com/channels/${bin.thingspeakChannel}/fields/2/last.json`)
+            .then(r => r.json())
+            .then(d => {
+                bin.status = d.field2 == "1" ? "Bin Full" : "Bin Not Full";
+            });
+    });
+}
+
+// Update bin marker color based on fill level
+function updateBinMarkerColor(index) {
+    if (binMarkers[index]) {
+        const newIcon = createBinIcon(binsData[index].fillLevel);
+        binMarkers[index].marker.setIcon(newIcon);
+    }
+}
+
+// Show bin details modal
+function showBinDetails(bin) {
+    const modal = document.getElementById('binDetailsModal');
+    
+    document.getElementById('modalBinName').textContent = bin.name;
+    document.getElementById('modalBinDistance').textContent = `${bin.distance} m away`;
+
+    document.getElementById('modalAnalyticsChart').src = 
+        `https://thingspeak.com/channels/${bin.thingspeakChannel}/charts/1?dynamic=true&days=1`;
+    document.getElementById('modalDistanceChart').src = 
+        `https://thingspeak.com/channels/${bin.thingspeakChannel}/charts/3?dynamic=true&days=1`;
+    document.getElementById('modalLocationMap').src = 
+        `https://thingspeak.com/channels/${bin.thingspeakChannel}/maps/channel_show`;
+
+    updateModalBinData(bin);
+    modal.style.display = 'flex';
+}
+
+// Update modal bin data
+function updateModalBinData(bin) {
+    fetch(`https://api.thingspeak.com/channels/${bin.thingspeakChannel}/fields/1/last.json`)
+        .then(r => r.json())
+        .then(d => {
+            let fill = parseInt(d.field1) || 0;
+            
+            document.getElementById('modalFillLevel').textContent = fill + "%";
+            document.getElementById('modalBinPercent').textContent = fill + "%";
+
+            let trash = document.getElementById('modalTrashFill');
+            let lid = document.getElementById('modalLid');
+
+            let maxHeight = 220 - 50;
+            let fillHeight = (fill / 100) * maxHeight;
+
+            trash.setAttribute("y", 220 - fillHeight);
+            trash.setAttribute("height", fillHeight);
+
+            if (fill < 50) trash.setAttribute("fill", "#00cc66");
+            else if (fill < 80) trash.setAttribute("fill", "#ffcc00");
+            else trash.setAttribute("fill", "#ff3300");
+
+            lid.style.transform = fill >= 100 ? "rotate(10deg)" : "rotate(0deg)";
+        });
+
+    fetch(`https://api.thingspeak.com/channels/${bin.thingspeakChannel}/fields/2/last.json`)
+        .then(r => r.json())
+        .then(d => {
+            let text = d.field2 == "1" ? "Bin Full" : "Bin Not Full";
+            document.getElementById('modalStatus').textContent = text;
+        });
+
+    fetch(`https://api.thingspeak.com/channels/${bin.thingspeakChannel}/fields/3/last.json`)
+        .then(r => r.json())
+        .then(d => {
+            document.getElementById('modalDistance').textContent = (d.field3 || "N/A") + " cm";
+        });
+}
+
+// Close bin details modal
+function closeBinDetails() {
+    document.getElementById('binDetailsModal').style.display = 'none';
+}
+
+// Show all bins on map
+function showAllBins() {
+    if (map && binMarkers.length > 0) {
+        const group = new L.featureGroup();
+        
+        if (userMarker) {
+            group.addLayer(userMarker);
+        }
+        
+        binMarkers.forEach(item => {
+            group.addLayer(item.marker);
+        });
+        
+        map.fitBounds(group.getBounds().pad(0.1));
+    }
+}
+
+// Original bin status update function
+function update() {
+    fetch("https://api.thingspeak.com/channels/3185435/fields/1/last.json")
+        .then(r => r.json())
+        .then(d => {
+            let fill = parseInt(d.field1) || 0;
+            document.getElementById("data1").innerText = "Fill Level : " + fill + "%";
+            document.getElementById("binPercentText").innerText = fill + "%";
+
+            let trash = document.getElementById("trashFill");
+            let lid = document.getElementById("lid");
+
+            let maxHeight = 270 - 70;
+            let fillHeight = (fill / 100) * maxHeight;
+
+            trash.setAttribute("y", 270 - fillHeight);
+            trash.setAttribute("height", fillHeight);
+
+            if (fill < 50) trash.setAttribute("fill", "#00cc66");
+            else if (fill < 80) trash.setAttribute("fill", "#ffcc00");
+            else trash.setAttribute("fill", "#ff3300");
+
+            lid.style.transform = fill >= 100 ? "rotate(10deg)" : "rotate(0deg)";
+        });
+
+    fetch("https://api.thingspeak.com/channels/3185435/fields/2/last.json")
+        .then(r => r.json())
+        .then(d => {
+            let text = d.field2 == "1" ? "Bin Full" : "Bin Not Full";
+            document.getElementById("data2").innerText = "Status : " + text;
+        });
+
+    fetch("https://api.thingspeak.com/channels/3185435/fields/3/last.json")
+        .then(r => r.json())
+        .then(d => {
+            document.getElementById("data3").innerText =
+                "Ultrasonic Distance : " + (d.field3 || "N/A") + " cm";
+        });
+}
+
+// Case study modal functions
+function openModal(type) {
+    const title = document.getElementById("modalTitle");
+    const text = document.getElementById("modalText");
+
+    if (type === "recycling") {
+        title.innerText = "Recycling Centers";
+        text.innerText = "Bin Buddy helps recycling centers by monitoring bin fill levels in real time, preventing overflow, and optimizing waste collection schedules.";
+    }
+    if (type === "offices") {
+        title.innerText = "Offices";
+        text.innerText = "In offices, Bin Buddy ensures hygiene by sending alerts before bins overflow and reducing manual checks.";
+    }
+    if (type === "hospitals") {
+        title.innerText = "Hospitals";
+        text.innerText = "Bin Buddy improves safety in hospitals by ensuring timely disposal of waste and minimizing contamination risks.";
+    }
+    if (type === "retail") {
+        title.innerText = "Retail Stores";
+        text.innerText = "In retail spaces, Bin Buddy maintains cleanliness and enhances customer experience through smart waste monitoring.";
+    }
+
+    document.getElementById("caseModal").style.display = "flex";
+}
+
+function closeModal() {
+    document.getElementById("caseModal").style.display = "none";
+}
+
+// Initialize everything
+window.addEventListener('load', () => {
+    initMap();
+    update();
+    setInterval(update, 5000);
+});
+
+// Navigation function
+function navigateToAdmin() {
+    console.log('Navigating to admin dashboard...');
+    window.location.href = 'admin-dashboard.html';
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,939 @@
+/* --- Basic Reset & Global Styles (Existing Code) --- */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: sans-serif;
+}
+
+body {
+    background-color: #f4f4f4;
+    padding-top: 100px;
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+}
+
+/* --- 1. Header & Navigation (Existing Code) --- */
+.main-header {
+    background-color: rgba(255, 255, 255, 0.95);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 30px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
+    color: #333;
+    font-size: 14px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+}
+
+.logo {
+    font-size: 1.5em;
+    font-weight: bold;
+    color: #008080;
+}
+
+.main-nav ul {
+    list-style: none;
+    display: flex;
+}
+
+.main-nav li {
+    margin-left: 20px;
+}
+
+.main-nav a {
+    text-decoration: none;
+    color: #333;
+    transition: color 0.3s;
+}
+
+.main-nav a:hover {
+    color: #008080;
+}
+
+.check-now {
+    background-color: #008080;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background-color 0.3s;
+}
+
+.check-now:hover {
+    background-color: #006666;
+}
+
+/* --- 2. Hero Section (Existing Code) --- */
+.hero {
+    background: url('hero.png') no-repeat center center/cover;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    padding-left: 10%;
+    position: relative;
+    box-shadow: inset 0 0 0 1000px rgba(0, 0, 0, 0.2);
+    margin-top: -90px;
+}
+
+.hero-content {
+    color: white;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+}
+
+.subtitle {
+    font-size: 1.2em;
+    letter-spacing: 3px;
+    margin-bottom: 10px;
+    font-weight: 300;
+}
+
+.main-title {
+    font-size: 4em;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+/* --- 3. Content Section (Room Previews - Existing Code) --- */
+.room-previews {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    max-width: 1200px;
+    margin: -100px auto 50px auto;
+    position: relative;
+    z-index: 50;
+    padding: 0 20px;
+}
+
+.preview-card {
+    background-color: white;
+    padding: 10px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    text-align: center;
+}
+
+.preview-card img {
+    height: 200px;
+    object-fit: cover;
+    border-radius: 5px;
+    margin-bottom: 15px;
+    width: 100%;
+}
+
+.preview-card h3 {
+    color: #008080;
+    margin-bottom: 5px;
+}
+
+/* ===== FOR WHOM SECTION ===== */
+.case-studies {
+    padding: 60px 8%;
+    background: #fff;
+}
+
+.case-title {
+    font-size: 36px;
+    margin-bottom: 30px;
+}
+
+.case-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 25px;
+}
+
+.case-card {
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.case-card img {
+    width: 100%;
+    height: 280px;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+}
+
+.case-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    opacity: 0;
+    display: flex;
+    align-items: flex-end;
+    padding: 20px;
+    transition: opacity 0.3s ease;
+    z-index: 3;
+}
+
+.case-overlay-content h3 {
+    color: white;
+    margin-bottom: 12px;
+    font-size: 22px;
+}
+
+.case-overlay-content button {
+    background: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.case-card:hover img {
+    transform: scale(1.05);
+}
+
+.case-card:hover .case-overlay {
+    opacity: 1;
+}
+
+.case-badge {
+    position: absolute;
+    bottom: 18px;
+    left: 18px;
+    background: #eaf6d5;
+    color: #000;
+    padding: 8px 18px;
+    border-radius: 25px;
+    font-size: 14px;
+    font-weight: 500;
+    z-index: 2;
+}
+
+/* ========================================================= */
+/* === NEW NEARBY BINS SECTION === */
+/* ========================================================= */
+
+.nearby-bins-section {
+    background: #f8f9fa;
+    padding: 60px 5%;
+}
+
+.nearby-header {
+    text-align: left;
+    margin-bottom: 30px;
+}
+
+.section-heading {
+    font-size: 28px;
+    color: #555;
+    font-weight: 600;
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+}
+
+.section-subtitle {
+    font-size: 16px;
+    color: #777;
+}
+
+.map-wrapper {
+    width: 100%;
+    height: 450px;
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    margin-bottom: 30px;
+}
+
+.bin-map {
+    width: 100%;
+    height: 100%;
+}
+
+.bins-list-container {
+    background: white;
+    border-radius: 15px;
+    padding: 25px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.bins-list-title {
+    font-size: 20px;
+    color: #333;
+    margin-bottom: 20px;
+    font-weight: 600;
+}
+
+.bins-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.bin-list-item {
+    display: flex;
+    align-items: center;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+
+.bin-list-item:hover {
+    background: #e9ecef;
+    border-color: #008080;
+    transform: translateX(5px);
+}
+
+.bin-icon {
+    flex-shrink: 0;
+    margin-right: 15px;
+}
+
+.bin-info {
+    flex: 1;
+}
+
+.bin-name {
+    font-size: 16px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 5px;
+}
+
+.bin-location {
+    font-size: 13px;
+    color: #777;
+    margin-bottom: 8px;
+}
+
+.bin-fill-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 15px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.bin-fill-badge.normal {
+    background: #d4edda;
+    color: #155724;
+}
+
+.bin-fill-badge.warning {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.bin-fill-badge.critical {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.bin-distance-arrow {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    color: #4285F4;
+    font-weight: 600;
+}
+
+.distance-value {
+    font-size: 14px;
+    margin-bottom: 5px;
+}
+
+.arrow {
+    font-size: 20px;
+}
+
+.show-all-bins {
+    width: 100%;
+    padding: 15px;
+    background: #2b5a8d;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+.show-all-bins:hover {
+    background: #1e4066;
+}
+
+/* ========================================================= */
+/* === BIN DETAILS MODAL === */
+/* ========================================================= */
+
+.bin-details-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+.bin-modal-content {
+    background: white;
+    border-radius: 20px;
+    max-width: 900px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+    animation: modalSlideIn 0.3s ease;
+}
+
+@keyframes modalSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.modal-close {
+    position: absolute;
+    top: 20px;
+    right: 25px;
+    font-size: 35px;
+    color: #aaa;
+    cursor: pointer;
+    z-index: 10;
+    transition: color 0.2s;
+}
+
+.modal-close:hover {
+    color: #333;
+}
+
+.bin-modal-header {
+    background: linear-gradient(135deg, #008080, #006666);
+    color: white;
+    padding: 30px 30px 25px 30px;
+    border-radius: 20px 20px 0 0;
+}
+
+.bin-modal-header h2 {
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.bin-modal-distance {
+    font-size: 16px;
+    opacity: 0.9;
+}
+
+.bin-modal-body {
+    padding: 30px;
+}
+
+.modal-section {
+    margin-bottom: 35px;
+}
+
+.modal-section:last-child {
+    margin-bottom: 0;
+}
+
+.modal-section-title {
+    font-size: 20px;
+    color: #333;
+    margin-bottom: 20px;
+    font-weight: 600;
+    border-bottom: 2px solid #008080;
+    padding-bottom: 10px;
+}
+
+.bin-status-display {
+    display: flex;
+    gap: 30px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.bin-svg-wrapper {
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.modal-bin-percent {
+    font-size: 22px;
+    color: #008080;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+.bin-status-info {
+    flex: 1;
+    min-width: 250px;
+}
+
+.status-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 15px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+
+.status-label {
+    font-weight: 600;
+    color: #555;
+}
+
+.status-value {
+    color: #008080;
+    font-weight: 700;
+}
+
+.modal-chart-container {
+    background: #f8f9fa;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.modal-chart-container iframe {
+    width: 100%;
+    height: 300px;
+    border: none;
+}
+
+#modalBinSVG #modalLid {
+    transform-origin: center;
+    transition: transform 0.3s ease;
+}
+
+/* ========================================================= */
+/* --- 4. Promo Section (BASE STYLES - Existing Code) --- */
+/* ========================================================= */
+
+.promo-section {
+    position: relative; 
+    display: flex;
+    justify-content: center; 
+    align-items: center; 
+    min-height: 80vh; 
+    background: url('promo-background.jpg') no-repeat center center/cover; 
+    background-attachment: fixed; 
+    padding: 50px 20px;
+    overflow: hidden; 
+}
+
+.promo-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(to right, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.6) 50%, rgba(255, 255, 255, 0.1) 100%); 
+    z-index: 1; 
+}
+
+.promo-content {
+    position: relative; 
+    z-index: 2; 
+    text-align: left;
+    max-width: 450px; 
+    margin-right: 50px; 
+    color: #333;
+}
+
+.promo-title {
+    font-size: 3em;
+    color: #008080; 
+    line-height: 1.1;
+    margin-bottom: 20px;
+}
+
+.promo-description {
+    font-size: 1.1em;
+    line-height: 1.6;
+    margin-bottom: 30px;
+    color: #555;
+}
+
+.promo-button {
+    background-color: transparent;
+    color: #008080;
+    border: 2px solid #008080;
+    padding: 12px 25px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 1.1em;
+    font-weight: bold;
+    transition: all 0.3s ease;
+}
+
+.promo-button:hover {
+    background-color: #008080;
+    color: white;
+}
+
+.promo-images {
+    position: relative;
+    width: 450px; 
+    height: 300px; 
+    margin-left: 50px;
+    z-index: 2; 
+    display: flex; 
+    justify-content: center;
+    align-items: center;
+}
+
+.promo-card {
+    position: static; 
+    width: 100%; 
+    height: 100%;
+    background-color: white;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    border-radius: 10px;
+    overflow: hidden; 
+    transform: none; 
+}
+
+.promo-card iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+/* --- 5. New Contact Section Styling (Existing Code) --- */
+
+.new-contact-section {
+    position: relative;
+    padding: 100px 0;
+    background-color: rgba(50, 160, 140, 0.9);
+    color: white;
+    background-image: url('foliage-background.png');
+    background-size: cover;
+    background-blend-mode: multiply;
+}
+
+.content-wrapper {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 40px;
+}
+
+.contact-info {
+    flex: 1;
+    padding-right: 50px;
+}
+
+.description-text {
+    font-size: 1.1em;
+    line-height: 1.6;
+    margin-bottom: 30px;
+}
+
+.contact-image-container {
+    flex: 1;
+    max-width: 450px;
+    margin-top: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+#bin-svg-container {
+    text-align: center;
+}
+
+#binSVG {
+    display: block;
+    margin: auto;
+}
+
+.bin-percent-text {
+    font-size: 26px;
+    color: white;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+#lid {
+    transform-origin: center;
+    transition: transform 0.3s ease;
+}
+
+/* --- 6. Footer Styling (Existing Code) --- */
+
+footer {
+    background-color: white;
+    color: #555;
+    border-top: 1px solid #eee;
+    padding: 50px 20px;
+    font-size: 0.95em;
+}
+
+.app-footer-container {
+    display: flex;
+    justify-content: space-between;
+    max-width: 1200px;
+    margin: 0 auto;
+    flex-wrap: wrap;
+}
+
+.footer-col {
+    padding: 0 15px;
+    margin-bottom: 30px;
+    width: 25%;
+    min-width: 180px;
+}
+
+.app-logo-text {
+    font-size: 1.4em;
+    font-weight: 700;
+    color: #008080;
+    margin-bottom: 5px;
+}
+
+.social-link {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background-color: #008080;
+    font-weight: bold;
+    margin-right: 8px;
+    transition: background-color 0.2s ease-in-out;
+}
+
+.social-link:hover {
+    background-color: #006666;
+}
+
+/* --- 7. Sensor Insights Section (Existing Code) --- */
+
+#sensor-insights {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 80vh;
+    background: url('sensor-background.jpg') no-repeat center center/cover;
+    background-attachment: fixed;
+    padding: 50px 20px;
+    overflow: hidden;
+}
+
+#sensor-insights::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(to right, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.1));
+    z-index: 1;
+}
+
+#sensor-insights .promo-content {
+    z-index: 2;
+}
+
+/* --- 8. Ultrasonic Distance Section (Existing Code) --- */
+
+#ultrasonic-distance-2 {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 80vh;
+    background: url('distance-background.jpg') no-repeat center center/cover;
+    background-attachment: fixed;
+    padding: 50px 20px;
+    overflow: hidden;
+}
+
+#ultrasonic-distance-2::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(to left, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.1));
+    z-index: 1;
+}
+
+/* ===== MODAL ===== */
+
+.modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 999;
+}
+
+.modal-content {
+    background: white;
+    padding: 30px;
+    border-radius: 20px;
+    width: 90%;
+    max-width: 500px;
+}
+
+.modal-content h2 {
+    margin-bottom: 15px;
+}
+
+.modal-content p {
+    line-height: 1.6;
+}
+
+.close {
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    color: #aaa;
+    cursor: pointer;
+}
+
+.close:hover {
+    color: #000;
+}
+
+/* ========================================================= */
+/* --- Responsive Adjustments --- */
+/* ========================================================= */
+
+@media (max-width: 900px) {
+    .main-header {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    .main-nav {
+        order: 3;
+        width: 100%;
+        margin-top: 10px;
+    }
+    .main-nav ul {
+        justify-content: center;
+    }
+    .room-previews {
+        grid-template-columns: 1fr; 
+        margin: 20px auto; 
+    }
+    .main-title {
+        font-size: 3em;
+    }
+
+    .content-wrapper {
+        flex-direction: column;
+        align-items: center;
+        padding: 0 20px;
+    }
+
+    .contact-info {
+        padding-right: 0;
+        margin-bottom: 30px;
+        text-align: center;
+    }
+
+    .contact-image-container {
+        max-width: 90%;
+        margin-top: 0;
+    }
+
+    .bin-status-display {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .bin-modal-content {
+        max-width: 95%;
+    }
+}
+
+@media (max-width: 1024px) {
+    .promo-section {
+        flex-direction: column; 
+        padding-top: 80px; 
+    }
+    .promo-content {
+        margin-right: 0; 
+        margin-bottom: 40px; 
+        text-align: center;
+        max-width: 90%;
+    }
+    .promo-images {
+        margin-left: 0; 
+        margin-top: 30px; 
+        width: 90%; 
+        max-width: 500px;
+        height: 300px; 
+    }
+
+    .map-wrapper {
+        height: 350px;
+    }
+}
+
+@media (max-width: 600px) {
+    .promo-title {
+        font-size: 2.2em;
+    }
+    .promo-images {
+        width: 90%;
+        height: 250px; 
+    }
+
+    .nearby-header {
+        text-align: center;
+    }
+
+    .section-heading {
+        font-size: 24px;
+    }
+
+    .bin-modal-header {
+        padding: 20px;
+    }
+
+    .bin-modal-header h2 {
+        font-size: 22px;
+    }
+
+    .bin-modal-body {
+        padding: 20px;
+    }
+
+    .modal-section-title {
+        font-size: 18px;
+    }
+}

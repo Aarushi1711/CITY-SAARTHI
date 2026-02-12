@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bin Buddy - Launcher</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 3rem;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            color: #008080;
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.1rem;
+            margin-bottom: 3rem;
+        }
+
+        .buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .btn {
+            display: block;
+            padding: 1.5rem 2rem;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 1.2rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-main {
+            background: #008080;
+            color: white;
+            box-shadow: 0 4px 15px rgba(0,128,128,0.3);
+        }
+
+        .btn-main:hover {
+            background: #006666;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,128,128,0.4);
+        }
+
+        .btn-admin {
+            background: #ff6b6b;
+            color: white;
+            box-shadow: 0 4px 15px rgba(255,107,107,0.3);
+        }
+
+        .btn-admin:hover {
+            background: #ee5a52;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255,107,107,0.4);
+        }
+
+        .btn-pothole {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102,126,234,0.3);
+        }
+
+        .btn-pothole:hover {
+            background: linear-gradient(135deg, #5568d3 0%, #653a8b 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(102,126,234,0.4);
+        }
+
+        .btn-road-admin {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(240,147,251,0.3);
+        }
+
+        .btn-road-admin:hover {
+            background: linear-gradient(135deg, #e082ea 0%, #e4465b 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(240,147,251,0.4);
+        }
+
+        .icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .note {
+            margin-top: 2rem;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .status {
+            margin-top: 1rem;
+            padding: 0.75rem;
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            border-radius: 8px;
+            color: #155724;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        
+        <h1>CITY SAARTHI</h1>
+        <p class="subtitle">Where citizens and cities move together</p>
+
+         
+
+        <div class="buttons">
+            <a href="index.html" class="btn btn-main">
+                🗑️ Smart Bins
+                <div style="font-size: 0.85rem; margin-top: 0.5rem; opacity: 0.9;">
+                    View bins, maps, and public information
+                </div>
+            </a>
+
+            <a href="pothole-detector.html" class="btn btn-pothole">
+                🛣️ Road Guardian
+                <div style="font-size: 0.85rem; margin-top: 0.5rem; opacity: 0.9;">
+                    AI pothole detection & reporting system
+                </div>
+            </a>
+
+            <a href="admin-dashboard.html" class="btn btn-admin">
+                👨‍💼 Bins Admin
+                <div style="font-size: 0.85rem; margin-top: 0.5rem; opacity: 0.9;">
+                    Monitor alerts, queries, and bin status
+                </div>
+            </a>
+
+            <a href="pothole-admin-dashboard.html" class="btn btn-road-admin">
+                🛠️ Road Admin
+                <div style="font-size: 0.85rem; margin-top: 0.5rem; opacity: 0.9;">
+                    Manage pothole repairs and contractors
+                </div>
+            </a>
+        </div>
+
+        
+    </div>
+
+    <script>
+        // Test if files exist
+        fetch('index.html')
+            .then(response => {
+                if (!response.ok) {
+                    console.error('index.html not found');
+                }
+            });
+        
+        fetch('admin-dashboard.html')
+            .then(response => {
+                if (!response.ok) {
+                    console.error('admin-dashboard.html not found');
+                }
+            });
+    </script>
+</body>
+</html>
